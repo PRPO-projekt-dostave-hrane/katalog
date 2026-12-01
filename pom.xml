@@ -8,7 +8,7 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>katalog-persistance</module>
+        <module>katalog-persistence</module>
         <module>katalog-services</module>
         <module>katalog-api</module>
     </modules>
