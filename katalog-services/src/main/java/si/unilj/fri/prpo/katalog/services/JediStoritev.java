@@ -1,0 +1,92 @@
+package si.unilj.fri.prpo.katalog.services;
+
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import si.unilj.fri.prpo.katalog.persistence.JedEntiteta;
+import si.unilj.fri.prpo.katalog.persistence.JediRepozitorij;
+import si.unilj.fri.prpo.katalog.persistence.RestavracijeRepozitorij;
+import si.unilj.fri.prpo.katalog.services.izjeme.NiNajdenoException;
+import si.unilj.fri.prpo.katalog.services.izjeme.VerzijaException;
+
+@ApplicationScoped
+public class JediStoritev {
+    private final JediRepozitorij jedi;
+    private final RestavracijeRepozitorij restavracije;
+
+    @Inject
+    JediStoritev(JediRepozitorij jedi, RestavracijeRepozitorij restavracije) {
+        this.jedi = jedi;
+        this.restavracije = restavracije;
+    }
+
+    public List<Jed> seznam(String restavracijaId) {
+        preveriRestavracijo(restavracijaId);
+        return jedi.poRestavraciji(restavracijaId).stream()
+        .map(Jed::vDomeno)
+        .toList();
+    }
+
+    public Jed najdi(String restavracijaId, String jedId) {
+        JedEntiteta jed = najdiEntiteto(restavracijaId, jedId);
+        synchronized (jed) {
+            return Jed.vDomeno(jed);
+        }
+    }
+
+    public Jed dodaj(String restavracijaId, PodatkiJedi podatki) {
+        preveriRestavracijo(restavracijaId);
+        JedEntiteta jed = new JedEntiteta("j-" + UUID.randomUUID(), restavracijaId,
+        podatki.ime(), podatki.opis(), podatki.znesek(), podatki.valuta(), podatki.razpolozljiva());
+        jedi.shrani(jed);
+        return Jed.vDomeno(jed);
+    }
+
+    public void izbrisi(String restavracijaId, String jedId) {
+        preveriRestavracijo(restavracijaId);
+        if (!jedi.izbrisi(restavracijaId, jedId)) {
+            throw new NiNajdenoException("Jed ni bila najdena.");
+        }
+    }
+
+    public Jed spremeni(String restavracijaId, String jedId, PodatkiJedi sprememba, String pricakovanaVerzija) {
+        JedEntiteta jed = najdiEntiteto(restavracijaId, jedId);
+
+        synchronized (jed) {
+            if (!Jed.vDomeno(jed).verzija().equals(pricakovanaVerzija)) {
+                throw new VerzijaException("ETag se ne ujema s trenutno verzijo jedi.");
+            }
+
+            if (sprememba.ime() != null) {
+                jed.setIme(sprememba.ime());
+            }
+            if (sprememba.opis() != null) {
+                jed.setOpis(sprememba.opis());
+            }
+            if (sprememba.znesek() != null) {
+                jed.setZnesek(sprememba.znesek());
+                jed.setValuta(sprememba.valuta());
+            }
+            if (sprememba.razpolozljiva() != null) {
+                jed.setRazpolozljiva(sprememba.razpolozljiva());
+            }
+
+            return Jed.vDomeno(jed);
+        }
+    }
+
+    private void preveriRestavracijo(String restavracijaId) {
+        if (!restavracije.obstaja(restavracijaId)) {
+            throw new NiNajdenoException("Restavracija ni bila najdena.");
+        }
+    }
+
+    private JedEntiteta najdiEntiteto(String restavracijaId, String jedId) {
+        preveriRestavracijo(restavracijaId);
+        return jedi.najdi(restavracijaId, jedId)
+        .orElseThrow(() -> new NiNajdenoException("Jed ni bila najdena."));
+    }
+}
