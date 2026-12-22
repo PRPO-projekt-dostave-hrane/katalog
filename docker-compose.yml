@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: katalog-postgres
+    environment:
+      POSTGRES_DB: katalog
+      POSTGRES_USER: katalog
+      POSTGRES_PASSWORD: katalog
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - katalog-podatki:/var/lib/postgresql
+
+volumes:
+  katalog-podatki:

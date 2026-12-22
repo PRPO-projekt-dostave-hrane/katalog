@@ -1,10 +1,13 @@
 package si.unilj.fri.prpo.katalog.services;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.transaction.Transactional;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.OptimisticLockException;
 
 import si.unilj.fri.prpo.katalog.persistence.JedEntiteta;
 import si.unilj.fri.prpo.katalog.persistence.JediRepozitorij;
@@ -32,19 +35,19 @@ public class JediStoritev {
 
     public Jed najdi(String restavracijaId, String jedId) {
         JedEntiteta jed = najdiEntiteto(restavracijaId, jedId);
-        synchronized (jed) {
-            return Jed.vDomeno(jed);
-        }
+        return Jed.vDomeno(jed);
     }
 
+    @Transactional
     public Jed dodaj(String restavracijaId, PodatkiJedi podatki) {
         preveriRestavracijo(restavracijaId);
         JedEntiteta jed = new JedEntiteta("j-" + UUID.randomUUID(), restavracijaId,
-        podatki.ime(), podatki.opis(), podatki.znesek(), podatki.valuta(), podatki.razpolozljiva());
+        podatki.ime(), podatki.opis(), new BigDecimal(podatki.znesek()), podatki.valuta(), podatki.razpolozljiva());
         jedi.shrani(jed);
         return Jed.vDomeno(jed);
     }
 
+    @Transactional
     public void izbrisi(String restavracijaId, String jedId) {
         preveriRestavracijo(restavracijaId);
         if (!jedi.izbrisi(restavracijaId, jedId)) {
@@ -52,32 +55,36 @@ public class JediStoritev {
         }
     }
 
+    @Transactional
     public Jed spremeni(String restavracijaId, String jedId, PodatkiJedi sprememba, String pricakovanaVerzija) {
         JedEntiteta jed = najdiEntiteto(restavracijaId, jedId);
 
-        synchronized (jed) {
-            if (!Jed.vDomeno(jed).verzija().equals(pricakovanaVerzija)) {
-                throw new VerzijaException("ETag se ne ujema s trenutno verzijo jedi.");
-            }
-
-            if (sprememba.ime() != null) {
-                jed.setIme(sprememba.ime());
-            }
-            if (sprememba.opis() != null) {
-                jed.setOpis(sprememba.opis());
-            }
-            if (sprememba.znesek() != null) {
-                jed.setZnesek(sprememba.znesek());
-            }
-            if (sprememba.valuta() != null) {
-                jed.setValuta(sprememba.valuta());
-            }
-            if (sprememba.razpolozljiva() != null) {
-                jed.setRazpolozljiva(sprememba.razpolozljiva());
-            }
-
-            return Jed.vDomeno(jed);
+        if (!String.valueOf(jed.getVerzija()).equals(pricakovanaVerzija)) {
+            throw new VerzijaException("ETag se ne ujema s trenutno verzijo jedi.");
         }
+
+        if (sprememba.ime() != null) {
+            jed.setIme(sprememba.ime());
+        }
+        if (sprememba.opis() != null) {
+            jed.setOpis(sprememba.opis());
+        }
+        if (sprememba.znesek() != null) {
+            jed.setZnesek(new BigDecimal(sprememba.znesek()));
+        }
+        if (sprememba.valuta() != null) {
+            jed.setValuta(sprememba.valuta());
+        }
+        if (sprememba.razpolozljiva() != null) {
+            jed.setRazpolozljiva(sprememba.razpolozljiva());
+        }
+
+        try {
+            jedi.flush();
+        } catch (OptimisticLockException e) {
+            throw new VerzijaException("Jed je medtem spremenil nekdo drug.");
+        }
+        return Jed.vDomeno(jed);
     }
 
     private void preveriRestavracijo(String restavracijaId) {

@@ -270,7 +270,7 @@ components:
       properties: 
         znesek:
           type: string
-          pattern: '^\d+\.\d{2}$'
+          pattern: '^\d{1,8}\.\d{2}$'
           example: "9.50"
         valuta:
           type: string
@@ -316,8 +316,10 @@ components:
       properties:
         ime:
           type: string
+          maxLength: 120
         opis:
           type: string
+          maxLength: 500
         cena:
           $ref: "#/components/schemas/Cena"
         razpolozljiva:
@@ -328,8 +330,10 @@ components:
       properties:
         ime:
           type: string
+          maxLength: 120
         opis:
           type: string
+          maxLength: 500
         cena:
           $ref: "#/components/schemas/Cena"
         razpolozljiva:

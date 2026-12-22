@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.empty;
 
 import org.junit.jupiter.api.Test;
 
@@ -71,5 +72,15 @@ class RestavracijeVirTest {
                 .contentType("application/problem+json")
                 .body("type", endsWith("ni-najden"))
                 .body("instance", equalTo("/v1/restavracije/r-99"));
+    }
+
+    @Test
+    void velikOffsetVrnePrazenSeznam() {
+        given()
+                .queryParam("offset", Integer.MAX_VALUE)
+                .queryParam("limit", 20)
+                .when().get("/v1/restavracije")
+                .then().statusCode(200)
+                .body("items", empty());
     }
 }

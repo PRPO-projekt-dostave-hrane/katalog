@@ -88,6 +88,42 @@ class JediVirTest {
                 .body("errors.pointer", hasItems("#/ime"));
     }
 
+    @Test
+    void predolgoImeVrne422() {
+        given().contentType(ContentType.JSON)
+                .body("""
+                        {"ime": "%s", "cena": {"znesek": "11.00", "valuta": "EUR"}}
+                        """.formatted("x".repeat(121)))
+                .when().post(MENI)
+                .then().statusCode(422)
+                .contentType("application/problem+json")
+                .body("errors[0].pointer", equalTo("#/ime"));
+    }
+
+    @Test
+    void predolgOpisVrne422() {
+        given().contentType(ContentType.JSON)
+                .body("""
+                        {"ime": "Calzone", "opis": "%s", "cena": {"znesek": "11.00", "valuta": "EUR"}}
+                        """.formatted("x".repeat(501)))
+                .when().post(MENI)
+                .then().statusCode(422)
+                .contentType("application/problem+json")
+                .body("errors[0].pointer", equalTo("#/opis"));
+    }
+
+    @Test
+    void prevelikZnesekVrne422() {
+        given().contentType(ContentType.JSON)
+                .body("""
+                        {"ime": "Calzone", "cena": {"znesek": "123456789.00", "valuta": "EUR"}}
+                        """)
+                .when().post(MENI)
+                .then().statusCode(422)
+                .contentType("application/problem+json")
+                .body("errors[0].pointer", equalTo("#/cena/znesek"));
+    }
+
     // GET /v1/restavracije/{restavracijaId}/jedi/{jedId}
 
     @Test

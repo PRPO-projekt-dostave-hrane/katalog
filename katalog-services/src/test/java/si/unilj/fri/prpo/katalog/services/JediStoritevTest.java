@@ -5,13 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
 
+import jakarta.persistence.OptimisticLockException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,7 +45,7 @@ class JediStoritevTest {
     }
 
     private JedEntiteta margherita() {
-        return new JedEntiteta("j-1", "r-1", "Margherita", "Paradižnikova omaka", "9.50", "EUR", true);
+        return new JedEntiteta("j-1", "r-1", "Margherita", "Paradižnikova omaka", new BigDecimal("9.50"), "EUR", true);
     }
 
     @Test
@@ -114,9 +117,38 @@ class JediStoritevTest {
     }
 
     @Test
+    void socasnaSpremembaObFlushVrzeVerzija() {
+        JedEntiteta entiteta = margherita();
+        String verzija = String.valueOf(entiteta.getVerzija());
+        when(restavracije.obstaja("r-1")).thenReturn(true);
+        when(jedi.najdi("r-1", "j-1")).thenReturn(Optional.of(entiteta));
+        doThrow(new OptimisticLockException()).when(jedi).flush();
+
+        assertThrows(VerzijaException.class, () -> storitev.spremeni("r-1", "j-1",
+                new PodatkiJedi("Nova", null, null, null, null), verzija));
+    }
+
+    @Test
+    void spremeniSPravoVerzijoSpremeniLePodanaPolja() {
+        JedEntiteta entiteta = margherita();
+        String verzija = String.valueOf(entiteta.getVerzija());
+        when(restavracije.obstaja("r-1")).thenReturn(true);
+        when(jedi.najdi("r-1", "j-1")).thenReturn(Optional.of(entiteta));
+
+        Jed jed = storitev.spremeni("r-1", "j-1",
+                new PodatkiJedi("Nova", null, null, null, null), verzija);
+
+        assertEquals("Nova", jed.ime());
+        assertEquals("Paradižnikova omaka", jed.opis());
+        assertEquals("9.50", jed.znesek());
+        assertEquals("EUR", jed.valuta());
+        assertTrue(jed.razpolozljiva());
+    }
+
+    @Test
     void spremembaZneskaBrezValuteOhraniValuto() {
         JedEntiteta entiteta = margherita();
-        String verzija = Jed.vDomeno(entiteta).verzija();
+        String verzija = String.valueOf(entiteta.getVerzija());
         when(restavracije.obstaja("r-1")).thenReturn(true);
         when(jedi.najdi("r-1", "j-1")).thenReturn(Optional.of(entiteta));
 

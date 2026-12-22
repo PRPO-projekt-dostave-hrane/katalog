@@ -1,17 +1,45 @@
 package si.unilj.fri.prpo.katalog.persistence;
 
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
+@Entity
+@Table(name = "jed")
 public class JedEntiteta {
+
+    @Id
+    @Column(length = 64)
     private String id;
+
+    @Column(name = "restavracija_id", nullable = false, length = 64)
     private String restavracijaId;
-    private String ime; 
+
+    @Column(nullable = false, length = 120)
+    private String ime;
+
+    @Column(length = 500)
     private String opis;
-    private String znesek;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal znesek;
+
+    @Column(nullable = false, length = 3)
     private String valuta;
+
+    @Column(nullable = false)
     private boolean razpolozljiva;
 
-    public JedEntiteta() {}
+    @Version
+    private long verzija;
 
-    public JedEntiteta(String id, String restavracijaId, String ime, String opis, String znesek, String valuta, boolean razpolozljiva) {
+    protected JedEntiteta() {}
+
+    public JedEntiteta(String id, String restavracijaId, String ime, String opis, BigDecimal znesek, String valuta, boolean razpolozljiva) {
         this.id = id;
         this.restavracijaId = restavracijaId;
         this.ime = ime;
@@ -53,11 +81,11 @@ public class JedEntiteta {
         this.opis = opis;
     }
 
-    public String getZnesek() {
+    public BigDecimal getZnesek() {
         return znesek;
     }
 
-    public void setZnesek(String znesek) {
+    public void setZnesek(BigDecimal znesek) {
         this.znesek = znesek;
     }
 
@@ -75,5 +103,22 @@ public class JedEntiteta {
 
     public void setRazpolozljiva(boolean razpolozljiva) {
         this.razpolozljiva = razpolozljiva;
+    }
+
+    public long getVerzija() {
+        return verzija;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        return o instanceof JedEntiteta j && id != null && id.equals(j.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return JedEntiteta.class.hashCode();
     }
 }
