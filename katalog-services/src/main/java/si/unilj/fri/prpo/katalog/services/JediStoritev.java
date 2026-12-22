@@ -68,6 +68,8 @@ public class JediStoritev {
             }
             if (sprememba.znesek() != null) {
                 jed.setZnesek(sprememba.znesek());
+            }
+            if (sprememba.valuta() != null) {
                 jed.setValuta(sprememba.valuta());
             }
             if (sprememba.razpolozljiva() != null) {

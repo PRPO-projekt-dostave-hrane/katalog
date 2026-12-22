@@ -114,19 +114,19 @@ class JediStoritevTest {
     }
 
     @Test
-    void spremeniSPravoVerzijoSpremeniLePodanaPolja() {
+    void spremembaZneskaBrezValuteOhraniValuto() {
         JedEntiteta entiteta = margherita();
         String verzija = Jed.vDomeno(entiteta).verzija();
         when(restavracije.obstaja("r-1")).thenReturn(true);
         when(jedi.najdi("r-1", "j-1")).thenReturn(Optional.of(entiteta));
 
         Jed jed = storitev.spremeni("r-1", "j-1",
-                new PodatkiJedi("Nova", null, null, null, null), verzija);
+                new PodatkiJedi(null, null, "12.00", null, null), verzija);
 
-        assertEquals("Nova", jed.ime());
-        assertEquals("Paradižnikova omaka", jed.opis());
-        assertEquals("9.50", jed.znesek());
+        assertEquals("12.00", jed.znesek());
         assertEquals("EUR", jed.valuta());
+        assertEquals("Margherita", jed.ime());
+        assertEquals("Paradižnikova omaka", jed.opis());
         assertTrue(jed.razpolozljiva());
     }
 }
