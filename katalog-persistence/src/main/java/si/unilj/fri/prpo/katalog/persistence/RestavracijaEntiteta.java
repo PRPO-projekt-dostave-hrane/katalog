@@ -2,14 +2,32 @@ package si.unilj.fri.prpo.katalog.persistence;
 
 import java.math.BigDecimal;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "restavracija")
 public class RestavracijaEntiteta {
+
+    @Id
+    @Column(length = 64)
     private String id;
+
+    @Column(nullable = false, length = 120)
     private String ime;
+
+    @Column(nullable = false, length = 60)
     private String kuhinja;
+
+    @Column(nullable = false, length = 200)
     private String naslov;
+
+    @Column(name = "povprecna_ocena", precision = 2, scale = 1)
     private BigDecimal povprecnaOcena;
 
-    public RestavracijaEntiteta() {}
+    protected  RestavracijaEntiteta() {}
 
     public RestavracijaEntiteta(String id, String ime, String kuhinja, String naslov, BigDecimal povprecnaOcena) {
         this.id = id;
@@ -57,5 +75,18 @@ public class RestavracijaEntiteta {
 
     public void setPovprecnaOcena(BigDecimal povprecnaOcena) {
         this.povprecnaOcena = povprecnaOcena;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        return o instanceof RestavracijaEntiteta r && id != null && id.equals(r.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return RestavracijaEntiteta.class.hashCode();
     }
 }
