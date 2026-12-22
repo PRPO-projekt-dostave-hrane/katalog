@@ -126,5 +126,7 @@ class JediStoritevTest {
         assertEquals("Nova", jed.ime());
         assertEquals("Paradižnikova omaka", jed.opis());
         assertEquals("9.50", jed.znesek());
+        assertEquals("EUR", jed.valuta());
+        assertTrue(jed.razpolozljiva());
     }
 }
