@@ -21,6 +21,7 @@ public class RestavracijeRepozitorij implements PanacheRepositoryBase<Restavraci
 
     public List<RestavracijaEntiteta> poisci(String kuhinja, int limit, int offset) {
         PanacheQuery<RestavracijaEntiteta> poizvedba = kuhinja == null ? findAll(Sort.by("id")) : find("kuhinja", Sort.by("id"), kuhinja);
-        return poizvedba.range(offset, offset + limit - 1).list();
+        int zadnji = (int) Math.min((long) offset + limit - 1, Integer.MAX_VALUE);
+        return poizvedba.range(offset, zadnji).list();
     }
 }
