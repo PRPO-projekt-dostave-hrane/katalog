@@ -5,7 +5,7 @@
     <parent>
         <groupId>si.unilj.fri.prpo</groupId>
         <artifactId>katalog</artifactId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.0.2-SNAPSHOT</version>
     </parent>
     
     <artifactId>katalog-api</artifactId>
@@ -49,6 +49,10 @@
             <artifactId>archunit-junit6</artifactId>
             <version>1.5.1</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-health</artifactId>
         </dependency>
     </dependencies>
 
